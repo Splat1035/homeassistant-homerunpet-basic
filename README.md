@@ -2,11 +2,11 @@
 Vibe Coded Home Assistant HACS repo for HomeRunPet litter box.  Only includes binary sensor entities for Waste Bin, Refill Tank, Dome level, Waste Drawer, and Top Cover.  Also Buttons for Clean and Refill (1 portion only)
 
 ## Not yet submitted to Home Assistant Marketplace. 
-Early community release
-Tested with HomerunPET CS106
-Looking for testers with other HomerunPET models
-Contributions and pull requests welcome
-Looking for someone interested in becoming a co-maintainer
+- Early community release
+- Tested with HomerunPET CS106
+- Looking for testers with other HomerunPET models
+- Contributions and pull requests welcome
+- Looking for someone interested in becoming a co-maintainer
 
 ## Features
 
