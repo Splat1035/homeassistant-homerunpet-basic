@@ -1,10 +1,9 @@
-
 {
   "domain": "homerunpet",
   "name": "HomerunPET",
-  "codeowners": [],
+  "codeowners": ["@Splat1035"],
   "config_flow": true,
-  "documentation": "https://github.com/",
+  "documentation": "https://github.com/Splat1035/homeassistant-homerunpet-basic",
   "iot_class": "cloud_polling",
   "requirements": [],
   "version": "0.1.0"
