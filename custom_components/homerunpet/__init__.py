@@ -25,6 +25,10 @@ async def _async_handle_fill(hass: HomeAssistant, call: ServiceCall):
     """Dispense litter using the selected HomerunPET device."""
 
     portions = call.data["portions"]
+    if portions not in (1, 2, 3):
+    raise HomeAssistantError(
+        "Fill portions must be 1, 2, or 3."
+    )
     device_serial = call.data.get(CONF_DEVICE_SERIAL)
 
     entries = hass.data.get(DOMAIN, {})
