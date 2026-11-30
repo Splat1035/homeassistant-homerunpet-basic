@@ -14,3 +14,9 @@ fill:
           max: 3
           step: 1
           mode: slider
+    device_serial:
+      name: Device serial
+      description: Serial number of the litter box. Required when multiple boxes are configured.
+      required: false
+      selector:
+        text:
