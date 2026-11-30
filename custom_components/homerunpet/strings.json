@@ -1,0 +1,21 @@
+
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect HomerunPET",
+        "description": "Enter your HomerunPET account credentials.",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Unable to connect or authenticate with HomerunPET."
+    },
+    "abort": {
+      "already_configured": "This HomerunPET device is already configured."
+    }
+  }
+}
