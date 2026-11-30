@@ -15,8 +15,16 @@ async def async_setup_entry(hass, entry, async_add_entities):
 
     async_add_entities(
         [
-            HomerunPetCleanButton(data["coordinator"], data["api"]),
-            HomerunPetFillButton(data["coordinator"], data["api"]),
+            HomerunPetCleanButton(
+                data["coordinator"],
+                data["api"],
+                entry,
+            ),
+            HomerunPetFillButton(
+                data["coordinator"],
+                data["api"],
+                entry,
+            ),
         ]
     )
 
@@ -24,9 +32,11 @@ async def async_setup_entry(hass, entry, async_add_entities):
 class HomerunPetButtonBase(CoordinatorEntity, ButtonEntity):
     """Base class for HomerunPET buttons."""
 
-    def __init__(self, coordinator, api):
+    def __init__(self, coordinator, api, entry):
         super().__init__(coordinator)
+
         self.api = api
+        self.entry = entry
         self._attr_has_entity_name = True
 
     @property
@@ -35,9 +45,9 @@ class HomerunPetButtonBase(CoordinatorEntity, ButtonEntity):
 
         return DeviceInfo(
             identifiers={(DOMAIN, self.api.device_serial)},
-            name="HomerunPET CS106",
+            name=self.entry.data.get("device_name", "HomerunPET"),
             manufacturer="HomerunPET",
-            model="CS106",
+            model=self.entry.data.get("model", "CS106"),
             serial_number=self.api.device_serial,
         )
 
@@ -45,8 +55,8 @@ class HomerunPetButtonBase(CoordinatorEntity, ButtonEntity):
 class HomerunPetCleanButton(HomerunPetButtonBase):
     """Start a manual cleaning cycle."""
 
-    def __init__(self, coordinator, api):
-        super().__init__(coordinator, api)
+    def __init__(self, coordinator, api, entry):
+        super().__init__(coordinator, api, entry)
 
         self._attr_name = "Clean"
         self._attr_unique_id = f"{api.device_serial}_clean"
@@ -62,8 +72,8 @@ class HomerunPetCleanButton(HomerunPetButtonBase):
 class HomerunPetFillButton(HomerunPetButtonBase):
     """Dispense litter."""
 
-    def __init__(self, coordinator, api):
-        super().__init__(coordinator, api)
+    def __init__(self, coordinator, api, entry):
+        super().__init__(coordinator, api, entry)
 
         self._attr_name = "Fill"
         self._attr_unique_id = f"{api.device_serial}_fill"
