@@ -1,12 +1,17 @@
-## homeassistant-homerunpet-basic
-Vibe Coded Home Assistant HACS repo for HomeRunPet litter box.  Only includes binary sensor entities for Waste Bin, Refill Tank, Dome level, Waste Drawer, and Top Cover.  Also Buttons for Clean and Refill (1 portion only)
 
-## Not yet submitted to Home Assistant Marketplace. 
+# HomerunPET Home Assistant Integration
+
+An independent community-developed Home Assistant integration for HomerunPET automatic litter boxes.
+
+This project is an early community release and has not yet been submitted to the official Home Assistant Integration Marketplace.
+
+## Project Status
+
 - Early community release
-- Tested with HomerunPET CS106
+- Currently tested with the HomerunPET CS106
 - Looking for testers with other HomerunPET models
-- Contributions and pull requests welcome
-- Looking for someone interested in becoming a co-maintainer
+- Contributions and pull requests are welcome
+- Looking for an interested co-maintainer
 
 ## Features
 
@@ -14,16 +19,30 @@ Vibe Coded Home Assistant HACS repo for HomeRunPet litter box.  Only includes bi
 - Monitor waste bin status
 - Detect waste drawer removal
 - Detect top cover removal or incorrect installation
-- Start a cleaning cycle
-- Add litter manually (1–3 portions)
+- Start a manual cleaning cycle
+- Dispense 1–3 portions of litter
+- Automatically discover HomerunPET families and supported devices
+- Support multiple configured litter boxes
 
 ## Supported Devices
 
 - HomerunPET CS106
 
+Other HomerunPET models have not yet been confirmed as compatible.
+
 ## Installation
 
-### Manual installation
+### HACS
+
+Once the repository is added as a custom repository in HACS:
+
+1. Open HACS in Home Assistant.
+2. Select Integrations.
+3. Search for HomerunPET.
+4. Download and install the integration.
+5. Restart Home Assistant.
+
+### Manual Installation
 
 1. Copy the `custom_components/homerunpet` directory into your Home Assistant configuration's `custom_components` directory.
 2. Restart Home Assistant.
@@ -35,24 +54,42 @@ Vibe Coded Home Assistant HACS repo for HomeRunPet litter box.  Only includes bi
 
 The integration uses your HomerunPET account credentials to communicate with the HomerunPET cloud service.
 
+During setup, the integration:
+
+1. Authenticates with your HomerunPET account.
+2. Retrieves the families associated with the account.
+3. Discovers supported litter boxes.
+4. Lets you select the device to add.
+
 A dedicated HomerunPET account shared with the device is supported.
+
+Each litter box is configured as its own Home Assistant device. Multiple supported litter boxes can be added.
 
 ## Entities
 
-The integration provides:
+| Entity | Type | Description |
+|---|---|---|
+| Dome Litter | Binary sensor | Indicates litter supply status |
+| Refill Tank | Binary sensor | Indicates refill tank status |
+| Waste Bin | Binary sensor | Indicates waste bin status |
+| Waste Drawer | Binary sensor | Detects waste drawer removal |
+| Top Cover | Binary sensor | Detects top cover removal or incorrect installation |
+| Clean | Button | Starts a manual cleaning cycle |
+| Fill | Button | Dispenses one portion of litter |
 
-| Entity | Type |
-|---|---|
-| Dome Litter | Binary sensor |
-| Refill Tank | Binary sensor |
-| Waste Bin | Binary sensor |
-| Waste Drawer | Binary sensor |
-| Top Cover | Binary sensor |
-| Clean | Button |
-| Fill | Button |
+Binary sensors indicate problem conditions when active.
 
-The binary sensors indicate problem conditions when active.
+### Fill Service
+
+The integration also provides a `homerunpet.fill` service.
+
+The service accepts:
+
+- `portions`: Number of portions to dispense (1–3).
+- `device_serial`: Optional when only one litter box is configured; required when multiple boxes are configured.
 
 ## Disclaimer
 
-This is an independent community project and is not affiliated with or endorsed by HomerunPET.
+This is an independent community project and is not affiliated with, endorsed by, or supported by HomerunPET.
+
+Use at your own risk. Compatibility with devices other than the CS106 has not been verified.
