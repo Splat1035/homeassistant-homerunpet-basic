@@ -51,11 +51,11 @@ LITTER_FIELDS = {
 async def async_setup_entry(hass, entry, async_add_entities):
     """Set up HomerunPET binary sensors."""
 
-    data = hass.data[DOMAIN][entry.entry_id]
+    coordinator = hass.data[DOMAIN][entry.entry_id]["coordinator"]
 
     async_add_entities(
         HomerunPetBinarySensor(
-            data["coordinator"],
+            coordinator,
             key,
             description,
             entry,
@@ -83,7 +83,7 @@ class HomerunPetBinarySensor(CoordinatorEntity, BinarySensorEntity):
 
     @property
     def device_info(self):
-        """Return information about the litter box."""
+        """Return device information."""
 
         return DeviceInfo(
             identifiers={
@@ -99,9 +99,12 @@ class HomerunPetBinarySensor(CoordinatorEntity, BinarySensorEntity):
     def is_on(self):
         """Return True when the sensor indicates a problem."""
 
+        coordinator_data = self.coordinator.data or {}
+
         if self.key in LITTER_FIELDS:
+            litter = coordinator_data.get("litter") or {}
             field = LITTER_FIELDS[self.key]
-            value = self.coordinator.data["litter"].get(field)
+            value = litter.get(field)
 
             if value is None:
                 return None
@@ -109,7 +112,7 @@ class HomerunPetBinarySensor(CoordinatorEntity, BinarySensorEntity):
             # API True = sufficient; API False = problem.
             return not value
 
-        exceptions = self.coordinator.data.get("exceptions") or []
+        exceptions = coordinator_data.get("exceptions") or []
         exception_key = EXCEPTION_KEYS[self.key]
 
         return any(
