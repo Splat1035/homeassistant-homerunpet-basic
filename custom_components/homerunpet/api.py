@@ -11,15 +11,16 @@ from aiohttp import ClientSession, ClientTimeout
 
 API_BASE = "https://usapi.homerunsmart.com"
 
+# HomerunPET application protocol constants.
 APP_KEY = "akbumgokcupum36vh0okfp7hkfz4m2m5"
 APP_SECRET = "89d41a45fd652ff205b550ca8dfd07e1"
 APP_ID = "53322784fb6c43a19a4f50662ecb852f"
 APPLICATION_HEADER = "a7a84fc90707952b42d7434b9ab78007"
 MD5_KEY = "#q&8UT6eRV79ol4*"
 
+# CS106 product identifiers.
 SUPPORTED_PRODUCT_ID = 10
 SUPPORTED_MODEL_ID = 36
-SUPPORTED_DEVICE_CATEGORY = "CLB100A"
 
 
 class HomerunPetApi:
@@ -44,15 +45,18 @@ class HomerunPetApi:
 
     @staticmethod
     def transform_password(password: str) -> str:
+        """Transform the account password for authentication."""
         raw = f"{APP_KEY}{password}{MD5_KEY}"
         return hashlib.md5(raw.encode("utf-8")).hexdigest()[7:27]
 
     @staticmethod
     def generate_timestamp() -> str:
+        """Generate the API request timestamp."""
         return str(int(time.time()))
 
     @staticmethod
     def sign_request(params: dict, timestamp: str) -> str:
+        """Generate the HomerunPET API request signature."""
         parts = "".join(
             f"{key}={params[key]}&"
             for key in sorted(params.keys(), reverse=True)
@@ -61,6 +65,7 @@ class HomerunPetApi:
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
     def _headers(self, timestamp: str, authenticated: bool = False) -> dict:
+        """Build HTTP request headers."""
         headers = {
             "Content-Type": "application/json; charset=UTF-8",
             "X-Application-Id": APPLICATION_HEADER,
@@ -79,6 +84,7 @@ class HomerunPetApi:
         if authenticated:
             if not self.token:
                 raise RuntimeError("Not logged in.")
+
             headers["x-token"] = self.token
 
         return headers
@@ -88,7 +94,8 @@ class HomerunPetApi:
         endpoint: str,
         params: dict,
         authenticated: bool = False,
-    ):
+    ) -> dict:
+        """Send a signed POST request."""
         timestamp = self.generate_timestamp()
 
         payload = {
@@ -157,7 +164,8 @@ class HomerunPetApi:
             },
         )
 
-        return result.get("data", {}).get("list", [])
+        data = result.get("data") or {}
+        return data.get("list") or []
 
     async def get_devices(self, family_id: int) -> list[dict]:
         """Retrieve devices belonging to a family."""
@@ -170,21 +178,30 @@ class HomerunPetApi:
             },
         )
 
-        return result.get("data", {}).get("list", [])
+        data = result.get("data") or {}
+        return data.get("list") or []
 
     @staticmethod
     def is_supported_device(device: dict) -> bool:
         """Return whether a device is a supported CS106 litter box."""
-        return (
-            device.get("devicesProductId") == SUPPORTED_PRODUCT_ID
-            and device.get("devicesModelId") == SUPPORTED_MODEL_ID
-            and device.get("deviceCategory") == SUPPORTED_DEVICE_CATEGORY
-        )
+        try:
+            return (
+                int(device.get("devicesProductId", 0))
+                == SUPPORTED_PRODUCT_ID
+                and int(device.get("devicesModelId", 0))
+                == SUPPORTED_MODEL_ID
+            )
+        except (TypeError, ValueError):
+            return False
+
+    def _require_device(self):
+        """Ensure a device has been selected."""
+        if not self.device_serial:
+            raise RuntimeError("No HomerunPET device has been selected.")
 
     async def device_control(self, inner_headers, method, body, url):
         """Send a device control request through the cloud API."""
-        if not self.device_serial:
-            raise RuntimeError("No HomerunPET device has been selected.")
+        self._require_device()
 
         params = {
             "headers": json.dumps(
@@ -203,6 +220,8 @@ class HomerunPetApi:
 
     async def get_litter_margin(self):
         """Retrieve litter supply and waste-bin status."""
+        self._require_device()
+
         inner_headers = {
             "deviceSerial": self.device_serial,
             "domainIdentifier": "customDomain",
@@ -223,15 +242,20 @@ class HomerunPetApi:
 
     async def get_exceptions(self):
         """Retrieve device exception status."""
+        self._require_device()
+
         result = await self.authenticated_post(
             "/app/v1/devicesExceptionStatus/list",
             {"deviceSerial": self.device_serial},
         )
 
-        return result.get("data", {}).get("list", [])
+        data = result.get("data") or {}
+        return data.get("list") or []
 
     async def clean(self):
         """Start manual cleaning."""
+        self._require_device()
+
         inner_headers = {
             "deviceSerial": self.device_serial,
             "domainIdentifier": "customDomain",
@@ -250,6 +274,8 @@ class HomerunPetApi:
 
     async def fill(self, portions: int = 1):
         """Dispense litter in the requested number of portions."""
+        self._require_device()
+
         if portions not in (1, 2, 3):
             raise ValueError("Fill portions must be 1, 2, or 3.")
 
