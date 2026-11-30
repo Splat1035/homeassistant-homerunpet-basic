@@ -7,7 +7,6 @@ import voluptuous as vol
 
 from homeassistant import config_entries
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
-from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import HomerunPetApi
@@ -86,6 +85,7 @@ class HomerunPetConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
             try:
                 self._devices = await self._api.get_devices(family_id)
+
                 supported_devices = [
                     device
                     for device in self._devices
@@ -108,8 +108,12 @@ class HomerunPetConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 return self.async_abort(reason="cannot_connect")
 
         family_options = {
-            str(family["id"]): family["name"]
+            str(family["id"]): family.get(
+                "name",
+                f'Family {family["id"]}',
+            )
             for family in self._families
+            if family.get("id") is not None
         }
 
         schema = vol.Schema(
@@ -149,8 +153,10 @@ class HomerunPetConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 "device_name": device.get("deviceName", "HomerunPET"),
                 "device_id": device.get("id"),
                 "family_id": device.get("familyId"),
+                "family_name": device.get("familyName"),
                 "product_id": device.get("devicesProductId"),
                 "model_id": device.get("devicesModelId"),
+                "model": device.get("model", "CS106"),
                 "device_category": device.get("deviceCategory"),
             }
 
