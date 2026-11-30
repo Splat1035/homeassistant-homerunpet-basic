@@ -1,8 +1,6 @@
 
 """HomerunPET Home Assistant integration."""
 
-import logging
-
 import voluptuous as vol
 
 from homeassistant.const import CONF_EMAIL, CONF_PASSWORD
@@ -22,7 +20,51 @@ from .const import (
 )
 from .coordinator import HomerunPetCoordinator
 
-_LOGGER = logging.getLogger(__name__)
+
+async def _async_handle_fill(hass: HomeAssistant, call: ServiceCall):
+    """Dispense litter using the selected HomerunPET device."""
+
+    portions = call.data["portions"]
+    device_serial = call.data.get(CONF_DEVICE_SERIAL)
+
+    entries = hass.data.get(DOMAIN, {})
+
+    if device_serial:
+        target = next(
+            (
+                data
+                for data in entries.values()
+                if data["api"].device_serial == device_serial
+            ),
+            None,
+        )
+
+        if target is None:
+            raise HomeAssistantError(
+                f"No configured HomerunPET device found with serial "
+                f"{device_serial}."
+            )
+    else:
+        if len(entries) == 0:
+            raise HomeAssistantError(
+                "No HomerunPET devices are configured."
+            )
+
+        if len(entries) > 1:
+            raise HomeAssistantError(
+                "Multiple HomerunPET devices are configured. "
+                "Specify device_serial."
+            )
+
+        target = next(iter(entries.values()))
+
+    try:
+        await target["api"].fill(portions)
+        await target["coordinator"].async_request_refresh()
+    except Exception as err:
+        raise HomeAssistantError(
+            f"HomerunPET fill command failed: {err}"
+        ) from err
 
 
 async def async_setup_entry(hass: HomeAssistant, entry):
@@ -56,41 +98,25 @@ async def async_setup_entry(hass: HomeAssistant, entry):
         "coordinator": coordinator,
     }
 
+    if not hass.services.has_service(DOMAIN, SERVICE_FILL):
+        hass.services.async_register(
+            DOMAIN,
+            SERVICE_FILL,
+            lambda call: _async_handle_fill(hass, call),
+            schema=vol.Schema(
+                {
+                    vol.Required("portions", default=1): vol.All(
+                        cv.positive_int,
+                        vol.In([1, 2, 3]),
+                    ),
+                    vol.Optional(CONF_DEVICE_SERIAL): cv.string,
+                }
+            ),
+        )
+
     await hass.config_entries.async_forward_entry_setups(
         entry,
         PLATFORMS,
-    )
-
-    async def handle_fill(call: ServiceCall):
-        """Dispense the requested number of portions."""
-
-        portions = call.data["portions"]
-
-        if portions not in (1, 2, 3):
-            raise HomeAssistantError(
-                "Fill portions must be 1, 2, or 3."
-            )
-
-        try:
-            await api.fill(portions)
-            await coordinator.async_request_refresh()
-        except Exception as err:
-            raise HomeAssistantError(
-                f"HomerunPET fill command failed: {err}"
-            ) from err
-
-    hass.services.async_register(
-        DOMAIN,
-        SERVICE_FILL,
-        handle_fill,
-        schema=vol.Schema(
-            {
-                vol.Required("portions", default=1): vol.All(
-                    cv.positive_int,
-                    vol.In([1, 2, 3]),
-                )
-            }
-        ),
     )
 
     return True
@@ -110,9 +136,10 @@ async def async_unload_entry(hass: HomeAssistant, entry):
         if not hass.data[DOMAIN]:
             hass.data.pop(DOMAIN)
 
-            hass.services.async_remove(
-                DOMAIN,
-                SERVICE_FILL,
-            )
+            if hass.services.has_service(DOMAIN, SERVICE_FILL):
+                hass.services.async_remove(
+                    DOMAIN,
+                    SERVICE_FILL,
+                )
 
     return unload_ok
