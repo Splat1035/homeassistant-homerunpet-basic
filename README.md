@@ -1,7 +1,7 @@
 
 # HomerunPET Home Assistant Integration
 
-An independent community-developed Home Assistant integration for HomerunPET automatic litter boxes.
+An independent vibe coded Home Assistant integration for HomerunPET automatic litter boxes.
 
 This project is an early community release and has not yet been submitted to the official Home Assistant Integration Marketplace.
 
@@ -11,7 +11,7 @@ This project is an early community release and has not yet been submitted to the
 - Currently tested with the HomerunPET CS106
 - Looking for testers with other HomerunPET models
 - Contributions and pull requests are welcome
-- Looking for an interested co-maintainer
+- Looking for an interested co-maintainer (I'm and AI viber at best)
 
 ## Features
 
