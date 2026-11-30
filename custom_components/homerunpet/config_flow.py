@@ -82,7 +82,7 @@ class HomerunPetConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_family(self, user_input=None):
         """Select a family and discover its supported devices."""
         if user_input is not None:
-            family_id = user_input["family_id"]
+            family_id = int(user_input["family_id"])
 
             try:
                 self._devices = await self._api.get_devices(family_id)
