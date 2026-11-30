@@ -49,10 +49,17 @@ LITTER_FIELDS = {
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
-    coordinator = hass.data[DOMAIN][entry.entry_id]["coordinator"]
+    """Set up HomerunPET binary sensors."""
+
+    data = hass.data[DOMAIN][entry.entry_id]
 
     async_add_entities(
-        HomerunPetBinarySensor(coordinator, key, description)
+        HomerunPetBinarySensor(
+            data["coordinator"],
+            key,
+            description,
+            entry,
+        )
         for key, description in SENSORS.items()
     )
 
@@ -60,10 +67,12 @@ async def async_setup_entry(hass, entry, async_add_entities):
 class HomerunPetBinarySensor(CoordinatorEntity, BinarySensorEntity):
     """Representation of a HomerunPET binary sensor."""
 
-    def __init__(self, coordinator, key, description):
+    def __init__(self, coordinator, key, description, entry):
         super().__init__(coordinator)
 
         self.key = key
+        self.entry = entry
+
         self._attr_name = description["name"]
         self._attr_unique_id = (
             f"{coordinator.api.device_serial}_{key}"
@@ -74,13 +83,15 @@ class HomerunPetBinarySensor(CoordinatorEntity, BinarySensorEntity):
 
     @property
     def device_info(self):
+        """Return information about the litter box."""
+
         return DeviceInfo(
             identifiers={
                 (DOMAIN, self.coordinator.api.device_serial)
             },
-            name="HomerunPET CS106",
+            name=self.entry.data.get("device_name", "HomerunPET"),
             manufacturer="HomerunPET",
-            model="CS106",
+            model=self.entry.data.get("model", "CS106"),
             serial_number=self.coordinator.api.device_serial,
         )
 
@@ -98,10 +109,11 @@ class HomerunPetBinarySensor(CoordinatorEntity, BinarySensorEntity):
             # API True = sufficient; API False = problem.
             return not value
 
-        exceptions = self.coordinator.data.get("exceptions", [])
+        exceptions = self.coordinator.data.get("exceptions") or []
         exception_key = EXCEPTION_KEYS[self.key]
 
         return any(
-            exception.get("detailsTopKey") == exception_key
+            isinstance(exception, dict)
+            and exception.get("detailsTopKey") == exception_key
             for exception in exceptions
         )
