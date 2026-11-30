@@ -9,13 +9,30 @@
           "email": "Email",
           "password": "Password"
         }
+      },
+      "family": {
+        "title": "Select a family",
+        "description": "Choose the HomerunPET family containing the litter box.",
+        "data": {
+          "family_id": "Family"
+        }
+      },
+      "device": {
+        "title": "Select a device",
+        "description": "Choose the HomerunPET CS106 litter box to add.",
+        "data": {
+          "device_serial": "Litter box"
+        }
       }
     },
     "error": {
-      "cannot_connect": "Unable to connect or authenticate with HomerunPET."
+      "cannot_connect": "Unable to connect or authenticate with HomerunPET.",
+      "no_families": "No families were found for this account."
     },
     "abort": {
-      "already_configured": "This HomerunPET device is already configured."
+      "already_configured": "This HomerunPET device is already configured.",
+      "no_supported_devices": "No supported CS106 litter boxes were found in this family.",
+      "cannot_connect": "Unable to retrieve devices from HomerunPET."
     }
   }
 }
