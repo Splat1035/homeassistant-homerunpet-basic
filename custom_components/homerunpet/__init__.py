@@ -25,12 +25,13 @@ async def _async_handle_fill(hass: HomeAssistant, call: ServiceCall):
     """Dispense litter using the selected HomerunPET device."""
 
     portions = call.data["portions"]
-    if portions not in (1, 2, 3):
-    raise HomeAssistantError(
-        "Fill portions must be 1, 2, or 3."
-    )
-    device_serial = call.data.get(CONF_DEVICE_SERIAL)
 
+    if portions not in (1, 2, 3):
+        raise HomeAssistantError(
+            "Fill portions must be 1, 2, or 3."
+        )
+
+    device_serial = call.data.get(CONF_DEVICE_SERIAL)
     entries = hass.data.get(DOMAIN, {})
 
     if device_serial:
@@ -49,7 +50,7 @@ async def _async_handle_fill(hass: HomeAssistant, call: ServiceCall):
                 f"{device_serial}."
             )
     else:
-        if len(entries) == 0:
+        if not entries:
             raise HomeAssistantError(
                 "No HomerunPET devices are configured."
             )
@@ -127,7 +128,7 @@ async def async_setup_entry(hass: HomeAssistant, entry):
 
 
 async def async_unload_entry(hass: HomeAssistant, entry):
-    """Unload a HomerunPET config entry."""
+    """Unload HomerunPET config entry."""
 
     unload_ok = await hass.config_entries.async_unload_platforms(
         entry,
