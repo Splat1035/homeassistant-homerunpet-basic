@@ -17,7 +17,9 @@ APP_ID = "53322784fb6c43a19a4f50662ecb852f"
 APPLICATION_HEADER = "a7a84fc90707952b42d7434b9ab78007"
 MD5_KEY = "#q&8UT6eRV79ol4*"
 
-DEVICE_SERIAL = "[REDACTED]"
+SUPPORTED_PRODUCT_ID = 10
+SUPPORTED_MODEL_ID = 36
+SUPPORTED_DEVICE_CATEGORY = "CLB100A"
 
 
 class HomerunPetApi:
@@ -30,7 +32,7 @@ class HomerunPetApi:
         password: str,
         login_device_id: str | None = None,
         client_device_id: str | None = None,
-        device_serial: str = DEVICE_SERIAL,
+        device_serial: str | None = None,
     ):
         self.session = session
         self.email = email
@@ -81,7 +83,12 @@ class HomerunPetApi:
 
         return headers
 
-    async def _post(self, endpoint: str, params: dict, authenticated=False):
+    async def _post(
+        self,
+        endpoint: str,
+        params: dict,
+        authenticated: bool = False,
+    ):
         timestamp = self.generate_timestamp()
 
         payload = {
@@ -109,6 +116,7 @@ class HomerunPetApi:
         return result
 
     async def login(self):
+        """Authenticate with the HomerunPET cloud."""
         params = {
             "password": self.transform_password(self.password),
             "countryCode": "USA",
@@ -129,6 +137,7 @@ class HomerunPetApi:
         return True
 
     async def authenticated_post(self, endpoint: str, params: dict):
+        """Send an authenticated POST request."""
         if not self.token:
             await self.login()
 
@@ -138,7 +147,45 @@ class HomerunPetApi:
             authenticated=True,
         )
 
+    async def get_families(self) -> list[dict]:
+        """Retrieve families associated with the authenticated account."""
+        result = await self.authenticated_post(
+            "/app/v1/family/list",
+            {
+                "limit": 100,
+                "page": 1,
+            },
+        )
+
+        return result.get("data", {}).get("list", [])
+
+    async def get_devices(self, family_id: int) -> list[dict]:
+        """Retrieve devices belonging to a family."""
+        result = await self.authenticated_post(
+            "/app/v1/devices/list",
+            {
+                "familyId": family_id,
+                "limit": 30,
+                "page": 1,
+            },
+        )
+
+        return result.get("data", {}).get("list", [])
+
+    @staticmethod
+    def is_supported_device(device: dict) -> bool:
+        """Return whether a device is a supported CS106 litter box."""
+        return (
+            device.get("devicesProductId") == SUPPORTED_PRODUCT_ID
+            and device.get("devicesModelId") == SUPPORTED_MODEL_ID
+            and device.get("deviceCategory") == SUPPORTED_DEVICE_CATEGORY
+        )
+
     async def device_control(self, inner_headers, method, body, url):
+        """Send a device control request through the cloud API."""
+        if not self.device_serial:
+            raise RuntimeError("No HomerunPET device has been selected.")
+
         params = {
             "headers": json.dumps(
                 inner_headers,
@@ -155,6 +202,7 @@ class HomerunPetApi:
         )
 
     async def get_litter_margin(self):
+        """Retrieve litter supply and waste-bin status."""
         inner_headers = {
             "deviceSerial": self.device_serial,
             "domainIdentifier": "customDomain",
@@ -174,6 +222,7 @@ class HomerunPetApi:
         return result["data"]["data"]
 
     async def get_exceptions(self):
+        """Retrieve device exception status."""
         result = await self.authenticated_post(
             "/app/v1/devicesExceptionStatus/list",
             {"deviceSerial": self.device_serial},
@@ -182,6 +231,7 @@ class HomerunPetApi:
         return result.get("data", {}).get("list", [])
 
     async def clean(self):
+        """Start manual cleaning."""
         inner_headers = {
             "deviceSerial": self.device_serial,
             "domainIdentifier": "customDomain",
@@ -199,6 +249,7 @@ class HomerunPetApi:
         )
 
     async def fill(self, portions: int = 1):
+        """Dispense litter in the requested number of portions."""
         if portions not in (1, 2, 3):
             raise ValueError("Fill portions must be 1, 2, or 3.")
 
