@@ -34,21 +34,25 @@ Other HomerunPET models have not yet been confirmed as compatible.
 
 ### HACS
 
-Once the repository is added as a custom repository in HACS:
+### HACS
 
-1. Open HACS in Home Assistant.
-2. Select Integrations.
-3. Search for HomerunPET.
-4. Download and install the integration.
-5. Restart Home Assistant.
+1. In HACS, open **Integrations**.
+2. Open the menu and select **Custom repositories**.
+3. Add `https://github.com/Splat1035/homeassistant-homerunpet-basic`.
+4. Select **Integration** as the category.
+5. Find and download **HomerunPET Basic**.
+6. Restart Home Assistant.
 
-### Manual Installation
+### Manual installation
 
-1. Copy the `custom_components/homerunpet` directory into your Home Assistant configuration's `custom_components` directory.
-2. Restart Home Assistant.
-3. Go to **Settings → Devices & Services**.
-4. Select **Add Integration**.
-5. Search for **HomerunPET** and follow the setup instructions.
+Copy `custom_components/homerunpet` into:
+
+```text
+config/custom_components/homerunpet
+```
+
+Restart Home Assistant, then add the integration under **Settings → Devices & services → Add integration**.
+
 
 ## Configuration
 
