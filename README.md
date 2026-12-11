@@ -36,23 +36,11 @@ Other HomerunPET models have not yet been confirmed as compatible.
 
 ### HACS
 
-1. In HACS, open **Integrations**.
-2. Open the menu and select **Custom repositories**.
-3. Add `https://github.com/Splat1035/homeassistant-homerunpet-basic`.
+1. In Marketplace, click **Add from Link** in the top right corner.
+2. Paste the link `https://github.com/Splat1035/homeassistant-homerunpet-basic`.
 4. Select **Integration** as the category.
 5. Find and download **HomerunPET Basic**.
 6. Restart Home Assistant.
-
-### Manual installation
-
-Copy `custom_components/homerunpet` into:
-
-```text
-config/custom_components/homerunpet
-```
-
-Restart Home Assistant, then add the integration under **Settings → Devices & services → Add integration**.
-
 
 ## Configuration
 
