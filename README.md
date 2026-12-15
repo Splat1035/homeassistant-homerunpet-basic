@@ -11,7 +11,7 @@ This project is an early community release and has not yet been submitted to the
 - Currently tested with the HomerunPET CS106
 - Looking for testers with other HomerunPET models
 - Contributions and pull requests are welcome
-- Looking for an interested co-maintainer (I'm and AI viber at best)
+- Looking for an interested co-maintainer (I'm an AI viber at best)
 
 ## Features
 
@@ -32,15 +32,13 @@ Other HomerunPET models have not yet been confirmed as compatible.
 
 ## Installation
 
-### HACS
+### Marketplace (Home Assistant 2026.11 or later)
 
-### HACS
-
-1. In Marketplace, click **Add from Link** in the top right corner.
-2. Paste the link `https://github.com/Splat1035/homeassistant-homerunpet-basic`.
-4. Select **Integration** as the category.
-5. Find and download **HomerunPET Basic**.
-6. Restart Home Assistant.
+1. Go to **Settings → Marketplace** and click **Add from link** in the top right corner.
+2. Paste the link `https://github.com/Splat1035/homeassistant-homerunpet-basic` and select **Add**. Connect GitHub if prompted.
+3. Select **Integration** as the type if asked.
+4. Open **HomerunPET Basic** and select **Install**.
+5. Restart Home Assistant if it asks you to.
 
 ## Configuration
 
@@ -79,6 +77,11 @@ The service accepts:
 
 - `portions`: Number of portions to dispense (1–3).
 - `device_serial`: Optional when only one litter box is configured; required when multiple boxes are configured.
+
+## Removal
+
+1. Go to **Settings → Devices & services → HomerunPET** and delete the integration.
+2. Remove **HomerunPET Basic** in the Marketplace, then restart Home Assistant.
 
 ## Disclaimer
 
